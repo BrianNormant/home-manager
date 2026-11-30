@@ -1,6 +1,6 @@
 LOG_FILE=$XDG_STATE_HOME/instant-replay.log
 
-if [[ $HOSTNAME == "BrianNixDesktop" ]]; then
+if [[ $HOST == "BrianNixDesktop" ]]; then
 	timedatectl >> $LOG_FILE ;
 	exec gpu-screen-recorder \
 		-w DP-1 \
