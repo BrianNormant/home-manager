@@ -7,11 +7,9 @@ if [[ $HOST == "BrianNixDesktop" ]]; then
 		-c mp4 \
 		-q high \
 		-cursor yes \
-		-a "app-inverse:Firefox|device:default_input" \
-		-a "device:default_output|device:default_input" \
-		-a "app-inverse:Firefox" \
 		-a "device:default_output" \
-		-a "device:default_input" \
+		-a "app-inverse:Firefox" \
+		# -a "device:default_input" \
 		-r 60 \
 		-restart-replay-on-save yes \
 		-df yes \
