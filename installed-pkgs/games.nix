@@ -3,5 +3,8 @@ pgks: with pgks; [
 
 	xrizer
 	wayvr
+	xr-chaperon
 	prismlauncher
+
+	protontricks
 ]
