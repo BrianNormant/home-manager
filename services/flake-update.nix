@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 let
 	script = pkgs.writeShellScript "home-manager-flake-update" (builtins.readFile ../script/flake-update.sh);
 in
@@ -11,8 +11,10 @@ in
 		Service = {
 			Type = "oneshot";
 			ExecStart = script;
-			path = with pkgs; [ nix git coreutils libnotify ];
-			Environment = "REPO=${config.home.homeDirectory}/.config/home-manager";
+			Environment = [
+				"REPO=${config.home.homeDirectory}/.config/home-manager"
+				"PATH=${lib.makeBinPath (with pkgs; [ nix git coreutils libnotify ])}:/run/current-system/sw/bin"
+			];
 		};
 	};
 	systemd.user.timers.flake-update = {
