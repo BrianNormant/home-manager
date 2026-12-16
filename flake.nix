@@ -9,6 +9,10 @@
 			url = "github:nix-community/home-manager";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+		agenix = {
+			url = "github:ryantm/agenix";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
 		nspire-tools.url = "github:BrianNormant/nspire-tools";
 		autoeq.url = "github:BrianNormant/autoeq";
 		nvim-cat = {
@@ -73,6 +77,7 @@
 	modules = with inputs; [
 		(_: {imports = [ inputs.walker.homeManagerModules.default ];})
 		(_: {imports = [ inputs.hermes-agent.homeManagerModules.default ];})
+		(_: {imports = [ inputs.agenix.homeManagerModules.default ];})
 		./home.nix
 		./homeconfig.nix
 	] ++ programs-modules ++ services-modules;

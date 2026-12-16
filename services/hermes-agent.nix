@@ -36,9 +36,9 @@ in {
 		};
 		hermesHomeFiles."agent-hooks/tmux-window-title.sh" = ../config/hermes/tmux-window-title.sh;
 		environmentFiles = (pkgs.lib.optionals published [
-			"/run/agenix/hermes-webapp-auth"
+			config.age.secrets."hermes-webapp-auth".path
 		]) ++ [
-			"/run/agenix/hermes-env"
+			config.age.secrets."hermes-env".path
 		];
 	};
 }
