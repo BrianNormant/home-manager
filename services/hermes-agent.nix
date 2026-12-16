@@ -5,6 +5,7 @@ let
 	published = hostname == "BrianNixDesktop";
 in {
 	programs.hermes-agent.enable = true;
+	programs.hermes-agent.desktop.enable = true;
 	services.hermes-agent = {
 		enable = true;
 		gateway.enable = true;
