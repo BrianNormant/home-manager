@@ -37,6 +37,21 @@ window-rule {
 	clip-to-geometry true
 }
 
+// Windows launched by Hermes (neovide-park.sh) map transparent, borderless, floating and
+// unfocused, so they neither flash over nor re-tile the focused workspace; the script
+// reveals them once parked.
+window-rule {
+	match app-id="^diff-viewer$"
+	opacity 0.0
+	open-focused false
+	open-floating true
+	default-column-width { proportion 0.9; }
+	default-window-height { proportion 0.9; }
+	border {
+		off
+	}
+}
+
 window-rule {
 	match app-id=r#".+\.exe"#
 	open-floating true

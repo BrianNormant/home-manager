@@ -3,3 +3,4 @@ tmp*
 result
 tags
 programs/.devenv
+/wt-h-*
