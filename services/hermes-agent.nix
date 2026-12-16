@@ -13,6 +13,10 @@ in {
 		# hook needs its own tools here; systemd-run also isolates tool commands
 		# from the gateway cgroup.
 		extraPackages = with pkgs; [ jq sqlite tmux gnused gnugrep systemd ];
+		# web-search-plus ships no provider key; the plugin's free Keenable
+		# tier needs an explicit opt-in, and .env is the only channel left
+		# because `hermes config set` refuses a home-manager managed install.
+		environment.KEENABLE_ALLOW_PUBLIC = "1";
 		settings = {
 			memory = {
 				memory_enabled = true;
