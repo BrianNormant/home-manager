@@ -31,6 +31,10 @@ in {
 			webapp.public_url = "https://hermes.ggkbrian.com";
 		};
 		hermesHomeFiles."agent-hooks/tmux-window-title.sh" = ../config/hermes/tmux-window-title.sh;
-		environmentFiles = pkgs.lib.optionals published [ "/run/agenix/hermes-webapp-auth" ];
+		environmentFiles = (pkgs.lib.optionals published [
+			"/run/agenix/hermes-webapp-auth"
+		]) ++ [
+			"/run/agenix/hermes-env"
+		];
 	};
 }
