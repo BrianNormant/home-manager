@@ -1,7 +1,8 @@
-{ config, pkgs, ... }:
+{ config, pkgs, hostname, ... }:
 let
 	inherit (config.services.hermes-agent) hermesHome;
 	tmuxWindowTitleHook = "sh ${hermesHome}/agent-hooks/tmux-window-title.sh";
+	published = hostname == "BrianNixDesktop";
 in {
 	programs.hermes-agent.enable = true;
 	services.hermes-agent = {
@@ -11,16 +12,24 @@ in {
 		# hook needs its own tools here; systemd-run also isolates tool commands
 		# from the gateway cgroup.
 		extraPackages = with pkgs; [ jq sqlite tmux gnused gnugrep systemd ];
-		settings.memory = {
-			memory_enabled = true;
-			user_profile_enabled = true;
+		settings = {
+			memory = {
+				memory_enabled = true;
+				user_profile_enabled = true;
+			};
+			hooks_auto_accept = true;
+			hooks = {
+				on_session_open = [{ command = tmuxWindowTitleHook; }];
+				on_session_start = [{ command = tmuxWindowTitleHook; }];
+				on_session_end = [{ command = tmuxWindowTitleHook; }];
+			};
+			# nginx publishes the webapp on hermes.ggkbrian.com; a non-loopback
+			# public_url turns the sign-in gate on, so the credentials below are
+			# what keeps the listener up
+		} // pkgs.lib.optionalAttrs published {
+			webapp.public_url = "https://hermes.ggkbrian.com";
 		};
 		hermesHomeFiles."agent-hooks/tmux-window-title.sh" = ../config/hermes/tmux-window-title.sh;
-		settings.hooks_auto_accept = true;
-		settings.hooks = {
-			on_session_open = [{ command = tmuxWindowTitleHook; }];
-			on_session_start = [{ command = tmuxWindowTitleHook; }];
-			on_session_end = [{ command = tmuxWindowTitleHook; }];
-		};
+		environmentFiles = pkgs.lib.optionals published [ "/run/agenix/hermes-webapp-auth" ];
 	};
 }
