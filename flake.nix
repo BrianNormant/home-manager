@@ -26,6 +26,9 @@
 			url = "github:prankstr/vibepanel";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+		hermes-agent = {
+			url = "github:NousResearch/hermes-agent";
+		};
 	};
 	outputs = inputs@{ nixpkgs, home-manager, ... }:
 		let
@@ -67,6 +70,7 @@
 	services-modules = pkgs.lib.filesystem.listFilesRecursive ./services;
 	modules = with inputs; [
 		(_: {imports = [ inputs.walker.homeManagerModules.default ];})
+		(_: {imports = [ inputs.hermes-agent.homeManagerModules.default ];})
 		./home.nix
 		./homeconfig.nix
 	] ++ programs-modules ++ services-modules;

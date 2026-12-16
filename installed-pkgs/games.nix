@@ -3,7 +3,7 @@ pgks: with pgks; [
 
 	xrizer
 	wayvr
-	xr-chaperon
+	xr-chaperone
 	prismlauncher
 
 	protontricks
