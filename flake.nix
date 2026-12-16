@@ -28,6 +28,8 @@
 		};
 		hermes-agent = {
 			url = "github:NousResearch/hermes-agent";
+			# its patchelf patch targets 0.19.2; nixos-unstable now ships 0.15.2
+			inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
 		};
 	};
 	outputs = inputs@{ nixpkgs, home-manager, ... }:
