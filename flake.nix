@@ -68,8 +68,8 @@
 			(f: p: {nspire-tools    = inputs.nspire-tools.packages."${system}".default;})
 			];
 	};
-	programs-modules = pkgs.lib.filesystem.listFilesRecursive ./programs;
-	services-modules = pkgs.lib.filesystem.listFilesRecursive ./services;
+	programs-modules = pkgs.lib.filter (pkgs.lib.hasSuffix ".nix") (pkgs.lib.filesystem.listFilesRecursive ./programs);
+	services-modules = pkgs.lib.filter (pkgs.lib.hasSuffix ".nix") (pkgs.lib.filesystem.listFilesRecursive ./services);
 	modules = with inputs; [
 		(_: {imports = [ inputs.walker.homeManagerModules.default ];})
 		(_: {imports = [ inputs.hermes-agent.homeManagerModules.default ];})
