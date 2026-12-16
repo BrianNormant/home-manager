@@ -1,10 +1,10 @@
 { config, pkgs, lib, ... }:
 let
 	script = pkgs.writeShellScript "journal-quotidien" (builtins.readFile ../script/journal-quotidien.sh);
-	prompt = pkgs.writeText "journal-quotidien-prompt" (builtins.readFile ../config/journal/prompt.md);
-	# le générateur (fit.js) cherche chromium via son PATH, l'agent a besoin de node,
-	# et rmapi lit ~/.rmapi posé par home.nix
-	tools = with pkgs; [ bash coreutils curl gnugrep gnused jq nodejs chromium rmapi libnotify ];
+	brief = f: pkgs.writeText "journal-${f}" (builtins.readFile (../config/journal + "/prompt-${f}.md"));
+	# le générateur (fit.js) cherche chromium via son PATH, les agents ont besoin de node,
+	# rmapi lit ~/.rmapi posé par home.nix, pdftoppm rend les annotations lisibles
+	tools = with pkgs; [ bash coreutils curl gnugrep gnused jq nodejs chromium rmapi poppler-utils libnotify ];
 in
 {
 	systemd.user.services.journal-quotidien = {
@@ -17,10 +17,14 @@ in
 			ExecStart = script;
 			Environment = [
 				"PATH=${lib.makeBinPath tools}:${config.programs.hermes-agent.package}/bin:/run/current-system/sw/bin"
-				"JOURNAL_PROMPT=${prompt}"
+				"JOURNAL_PROMPT_AGREG=${brief "agregateur"}"
+				"JOURNAL_PROMPT_NOUVELLES=${brief "nouvelles"}"
+				"JOURNAL_PROMPT_FINANCE=${brief "finance"}"
+				"JOURNAL_PROMPT_SUJET=${brief "sujet"}"
+				"JOURNAL_PROMPT_DIRECTEUR=${brief "directeur"}"
 			];
-			# l'étape de rédaction est plafonnée à 30 min dans le script lui-même
-			TimeoutStartSec = "45min";
+			# cinq agents plafonnés à 10 min chacun dans le script : 60 min de garde-fou
+			TimeoutStartSec = "60min";
 		};
 	};
 	systemd.user.timers.journal-quotidien = {
