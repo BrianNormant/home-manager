@@ -580,11 +580,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1795988737,
-        "narHash": "sha256-7bTfFEIXJFBENrs9DnT6jT7epg6BWL4Ga9F6ln1/AZk=",
+        "lastModified": 1797567847,
+        "narHash": "sha256-7vi+HVFNNW3NRnt64bkt5kXi1hcF5Ulkz8M/S9cFhz4=",
         "owner": "BrianNormant",
         "repo": "nvim-cat",
-        "rev": "0ebf920615c50dab7bd9f37a11d5a84df477f173",
+        "rev": "b00ffb8ddcef003f8703e7362e52e26f3f665f05",
         "type": "github"
       },
       "original": {
