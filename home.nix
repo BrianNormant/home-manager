@@ -26,9 +26,6 @@ in {
 
 		".rmapi".source = mkMutableSymlink "${config.home.homeDirectory}/.config/rmapi/rmapi.conf";
 
-		# idris
-		".pack/user/pack.toml".source = ./config/idris/pack.toml;
-
 		# Winapps
 		".config/winapps/winapps.conf".source = ./config/winapps/winapps.conf;
 
