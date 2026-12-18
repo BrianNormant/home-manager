@@ -88,5 +88,8 @@ if [[ $- == *i* ]]; then
 	fi
 fi
 
+alias grm='git rebase master'
+alias gmff='git merge --ff'
+
 #To be hooked with nix shells
 eval "$CMD"
