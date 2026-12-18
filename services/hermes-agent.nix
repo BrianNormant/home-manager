@@ -20,6 +20,9 @@ in {
 		# because `hermes config set` refuses a home-manager managed install.
 		environment.KEENABLE_ALLOW_PUBLIC = "1";
 		settings = {
+			compression = {
+				enabled = true;
+			};
 			memory = {
 				memory_enabled = true;
 				user_profile_enabled = true;
