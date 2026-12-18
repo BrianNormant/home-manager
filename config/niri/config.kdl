@@ -37,13 +37,13 @@ window-rule {
 	clip-to-geometry true
 }
 
-// Windows launched by Hermes (neovide-park.sh) map transparent, floating and unfocused, so
-// they neither flash over nor re-tile the focused workspace; the script reveals them once
-// parked. `border` and `opacity` are continuous properties, so the border is dropped only
-// while the window is unfocused: no outline flashes at open, and the normal border comes
+// Windows launched by Hermes (neovide-park.sh, review-ping.sh) map transparent, floating and
+// unfocused, so they neither flash over nor re-tile the focused workspace; the scripts reveal
+// them once parked. `border` and `opacity` are continuous properties, so the border is dropped
+// only while the window is unfocused: no outline flashes at open, and the normal border comes
 // back as soon as brian focuses the review.
 window-rule {
-	match app-id="^diff-viewer$"
+	match app-id=r#"^(diff-viewer|review-term)$"#
 	opacity 0.0
 	open-focused false
 	open-floating true
@@ -52,7 +52,7 @@ window-rule {
 }
 
 window-rule {
-	match app-id="^diff-viewer$" is-focused=false
+	match app-id=r#"^(diff-viewer|review-term)$"# is-focused=false
 	border {
 		off
 	}
