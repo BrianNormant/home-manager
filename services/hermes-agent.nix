@@ -9,6 +9,8 @@ in {
 	services.hermes-agent = {
 		enable = true;
 		gateway.enable = true;
+		# version-stamped package from the overlay in flake.nix
+		package = pkgs.hermes-agent;
 		# the gateway unit PATH holds only hermes, bash, coreutils and git, so the
 		# hook needs its own tools here; systemd-run also isolates tool commands
 		# from the gateway cgroup.
