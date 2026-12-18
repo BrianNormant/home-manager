@@ -70,6 +70,14 @@
 			inputs.awww.overlays.default # This is stupid but it makes it able to have 2 of the same
 			# wallpaper engine on the niri backdrop (overview) and as regular background
 			(f: p: {nspire-tools    = inputs.nspire-tools.packages."${system}".default;})
+			# upstream's Nix build stamps version 0.0.0 into install-stamp.json
+			# (pyproject.toml ships 0.0.0 and their flake never passes a real
+			# one), which fails every plugin's requires_hermes gate; override
+			# with the CalVer release the pinned source tree is past
+			(f: p: {hermes-agent = inputs.hermes-agent.packages."${system}".default.override {
+				version = "2026.9.24";
+				distance = 48383;
+			};})
 			];
 	};
 	programs-modules = pkgs.lib.filter (pkgs.lib.hasSuffix ".nix") (pkgs.lib.filesystem.listFilesRecursive ./programs);
