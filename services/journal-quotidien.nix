@@ -25,8 +25,7 @@ in
 				"JOURNAL_PROMPT_SUJET=${brief "sujet"}"
 				"JOURNAL_PROMPT_DIRECTEUR=${brief "directeur"}"
 			];
-			# cinq agents plafonnés à 10 min chacun dans le script : 60 min de garde-fou
-			TimeoutStartSec = "60min";
+			TimeoutStartSec = "75min";  # garde-fou au-dessus de la somme des plafonds d'agents du script (600+1500+600+600+900 = 70 min)
 		};
 	};
 	systemd.user.timers.journal-quotidien = {

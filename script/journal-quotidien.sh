@@ -55,7 +55,9 @@ node sujetaleatoire.js >>"$LOG" 2>&1 || fail "aucun sujet Wikipédia retenu"
 node prep.js >>"$LOG" 2>&1 || fail "prep.js a échoué (données incomplètes ?)"
 
 # ---------- 3. les trois journalistes ----------
-agent nouvelles "$(cat "${JOURNAL_PROMPT_NOUVELLES:?}")" 900
+# plafond relevé à 25 min : l'agent « nouvelles » a été tué à 898,8 s en pleine recherche
+# (10 appels modèle, aucun fragment écrit) — le rendu complet tient dans la garde-fou systemd
+agent nouvelles "$(cat "${JOURNAL_PROMPT_NOUVELLES:?}")" 1500
 agent finance "$(cat "${JOURNAL_PROMPT_FINANCE:?}")" 600
 agent sujet "$(cat "${JOURNAL_PROMPT_SUJET:?}")" 600
 
