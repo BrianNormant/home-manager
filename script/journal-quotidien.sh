@@ -12,7 +12,6 @@ REMOTE="${JOURNAL_REMOTE_DIR:-5 Journal}"
 TODAY=$(date +%F)
 TITRE="$TODAY - Le Drummond quotidien"
 LOG="$GEN/journal-$TODAY.log"
-UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/145 Safari/537.36'
 
 notify() {
 	notify-send -a "journal quotidien" -u "$1" -i "$2" "$3" "$4" || echo "notify-send a échoué"
@@ -43,14 +42,12 @@ METEO="https://api.open-meteo.com/v1/forecast?latitude=$(jq -r .latitude agreg.j
 METEO="$METEO&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset&timezone=America%2FToronto&forecast_days=5"
 # une source absente laisse son fichier absent : prep.js le consigne et le journal sort dégradé
 rm -f meteo.json
-curl -sS --retry 2 --retry-delay 5 --max-time 45 "$METEO" -o meteo.json >>"$LOG" 2>&1 || { rm -f meteo.json; echo "météo injoignable, section indisponible" >>"$LOG"; }
+node "$JOURNAL_FETCH_JSON" "$METEO" meteo.json >>"$LOG" 2>&1 || { rm -f meteo.json; echo "météo injoignable, section indisponible" >>"$LOG"; }
 
 DEBUT=$(date -d '-400 days' +%F)
 for sym in $(jq -r '.tickers[].sym' agreg.json); do
 	rm -f "$sym.json"
-	curl -sS --retry 2 --retry-delay 5 --http1.1 --max-time 45 -A "$UA" -H 'Accept: application/json' \
-		"https://api.nasdaq.com/api/quote/$sym/chart?assetclass=stocks&fromdate=$DEBUT&todate=$TODAY" \
-		-o "$sym.json" >>"$LOG" 2>&1 || { rm -f "$sym.json"; echo "cotations $sym injoignables" >>"$LOG"; }
+	node "$JOURNAL_FETCH_JSON" "https://api.nasdaq.com/api/quote/$sym/chart?assetclass=stocks&fromdate=$DEBUT&todate=$TODAY" "$sym.json" >>"$LOG" 2>&1 || { rm -f "$sym.json"; echo "cotations $sym injoignables" >>"$LOG"; }
 	sleep 2
 done
 

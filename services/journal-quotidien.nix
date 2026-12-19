@@ -1,10 +1,11 @@
 { config, pkgs, lib, ... }:
 let
 	script = pkgs.writeShellScript "journal-quotidien" (builtins.readFile ../script/journal-quotidien.sh);
+	fetchJson = pkgs.writeText "journal-fetch-json" (builtins.readFile ../script/fetch-json.mjs);
 	brief = f: pkgs.writeText "journal-${f}" (builtins.readFile (../config/journal + "/prompt-${f}.md"));
 	# le générateur (fit.js) cherche chromium via son PATH, les agents ont besoin de node,
 	# rmapi lit ~/.rmapi posé par home.nix, pdftoppm rend les annotations lisibles
-	tools = with pkgs; [ bash coreutils curl gnugrep gnused jq nodejs chromium rmapi poppler-utils libnotify ];
+	tools = with pkgs; [ bash coreutils gnugrep gnused jq nodejs chromium rmapi poppler-utils libnotify ];
 in
 {
 	systemd.user.services.journal-quotidien = {
@@ -17,6 +18,7 @@ in
 			ExecStart = script;
 			Environment = [
 				"PATH=${lib.makeBinPath tools}:${config.programs.hermes-agent.package}/bin:/run/current-system/sw/bin"
+				"JOURNAL_FETCH_JSON=${fetchJson}"
 				"JOURNAL_PROMPT_AGREG=${brief "agregateur"}"
 				"JOURNAL_PROMPT_NOUVELLES=${brief "nouvelles"}"
 				"JOURNAL_PROMPT_FINANCE=${brief "finance"}"
