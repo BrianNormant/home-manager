@@ -40,5 +40,14 @@
 		(writeScriptBin "fzf-man.sh"  (callPackage ../script/fzf-man.nix  {}) )
 		(writeScriptBin "fzf-niri.sh" (callPackage ../script/fzf-niri.nix {}) )
 		(writeScriptBin "fzf-wallpaper.sh" (callPackage ../script/fzf-wallpaper.nix {}) )
+
+		# Isolated nested niri session for GUI work and config experiments. The body keeps
+		# its own shebang for the standalone copy under ~/.hermes/scripts; the generated
+		# shebang above it wins.
+		(writeShellApplication {
+			name = "niri-test-session";
+			runtimeInputs = with pkgs; [ niri jq coreutils findutils gawk gnused gnugrep dbus ];
+			text = builtins.readFile ../script/niri-test-session.sh;
+		})
 	];
 }
