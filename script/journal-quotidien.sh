@@ -10,6 +10,10 @@ GEN="${JOURNAL_GEN:-$HOME/Documents/Journal/generateur}"
 OUT="${JOURNAL_OUT:-$HOME/Documents/Journal}"
 REMOTE="${JOURNAL_REMOTE_DIR:-5 Journal}"
 TODAY=$(date +%F)
+# le modèle par défaut de la machine change sans prévenir (Qwen4 dépassait les délais) :
+# la rédaction est épinglée ici, pas héritée de ~/.hermes/config.yaml
+JOURNAL_MODEL="${JOURNAL_MODEL:-deepseek/deepseek-v4.1-flash-1017}"
+JOURNAL_PROVIDER="${JOURNAL_PROVIDER:-openrouter}"
 TITRE="$TODAY - Le Drummond quotidien"
 LOG="$GEN/journal-$TODAY.log"
 
@@ -27,7 +31,8 @@ fail() {
 agent() {
 	local nom="$1" prompt="$2" limite="$3"
 	echo "== agent $nom" >>"$LOG"
-	timeout "$limite" hermes -z "$prompt" >>"$LOG" 2>&1 || fail "l'agent « $nom » a échoué ou dépassé son temps"
+	timeout "$limite" hermes -m "$JOURNAL_MODEL" --provider "$JOURNAL_PROVIDER" -z "$prompt" >>"$LOG" 2>&1 ||
+		fail "l'agent « $nom » a échoué ou dépassé son temps ($JOURNAL_MODEL)"
 }
 
 cd "$GEN" || exit 1
