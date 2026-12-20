@@ -58,6 +58,26 @@ window-rule {
 	}
 }
 
+// The nested niri test session (niri-test-session) runs in its own runtime dir, so `niri` as
+// app-id is that window and nothing else. It opens invisible, floating and unfocused, which
+// keeps it from flashing over or re-tiling the focused workspace; the launcher moves it to
+// the `niri-test` workspace and reveals it with toggle-window-rule-opacity once parked.
+window-rule {
+	match app-id=r#"^niri$"#
+	opacity 0.0
+	open-focused false
+	open-floating true
+	default-column-width { proportion 0.9; }
+	default-window-height { proportion 0.9; }
+}
+
+window-rule {
+	match app-id=r#"^niri$"# is-focused=false
+	border {
+		off
+	}
+}
+
 window-rule {
 	match app-id=r#".+\.exe"#
 	open-floating true

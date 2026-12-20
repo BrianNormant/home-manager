@@ -27,6 +27,7 @@ SELF=$(basename "$0")
 
 STATE_ROOT=${NIRI_TEST_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/niri-test}
 NAME=${NIRI_TEST_NAME:-main}
+WORKSPACE=${NIRI_TEST_WORKSPACE:-niri-test}
 DIR=$STATE_ROOT/$NAME
 RUNDIR=$DIR/run
 CONFIG=$DIR/config.kdl
@@ -48,6 +49,7 @@ niri-test-session - an isolated nested niri session for GUI work and tests
   start [-c CONFIG | --minimal] [--stay]   start the nested session
   stop | restart                           stop it / restart it
   park                                     re-park the window out of the way
+  toggle                                   hide / reveal the parked window
   status                                   pid, outputs, workspaces, windows
   env                                      export lines for the session
   logs [N]                                 tail the compositor log
@@ -58,8 +60,9 @@ niri-test-session - an isolated nested niri session for GUI work and tests
 
 start uses ~/.config/niri/config.kdl minus its spawn-at-startup lines unless -c/--minimal
 says otherwise, so a config edit is exercised here before it reaches the live session.
-The nested window is parked on the lowest free workspace below the focused one and flagged
-urgent: focus it to watch or type into the test session.
+The nested window opens invisible, floating and unfocused (window-rule on app-id niri),
+is moved to the dedicated 'niri-test' workspace, then revealed and flagged urgent: it never
+flashes over the focused workspace. Focus it to watch or type into the test session.
 EOF
 	exit "${1:-0}"
 }
@@ -198,9 +201,9 @@ load_env() {
 
 # --- host window placement --------------------------------------------------
 
-# The nested niri window maps on the focused workspace and takes focus (niri treats it as a
-# normal client). Park it on the lowest free workspace below and hand focus back, so the
-# test session is something brian goes to look at, never something that happens to him.
+# The window maps invisible, floating and unfocused (window-rule on app-id `niri`), so nothing
+# flashes and brian's tiling is untouched. Send it to the dedicated workspace, then reveal it:
+# the test session is visible where he goes to look, never where he is working.
 park_window() {
 	local id prev target urgent
 	id=$(cat "$WINDOWFILE" 2>/dev/null) || id=""
@@ -212,21 +215,28 @@ park_window() {
 	prev=$(cat "$DIR/host-prev-window" 2>/dev/null) || prev=""
 	[ "$prev" = "$id" ] && prev=""
 
-	target=$(host_msg --json workspaces | jq -r --argjson prev "${prev:-0}" '
-		([.[] | select(.is_focused)][0].idx // 1) as $cur
-		| [.[] | select(.is_focused == false and .active_window_id == null and .idx > $cur)]
-		| sort_by(.idx) | .[0].idx // empty')
-	[ -n "$target" ] || target=$(host_msg --json workspaces |
-		jq -r '[.[] | select(.active_window_id == null)] | sort_by(.idx) | .[0].idx // empty')
-
-	if [ -n "$target" ]; then
-		host_msg action move-window-to-workspace --window-id "$id" "$target" --focus false >/dev/null
+	# niri refuses to create a named workspace from a move (the action returns success and
+	# does nothing), so the name is only honoured when the workspace already exists; otherwise
+	# the lowest free index below the focused one is used.
+	local named_idx target
+	named_idx=$(host_msg --json workspaces | jq -r --arg ws "$WORKSPACE" '[.[] | select(.name == $ws)][0].idx // empty')
+	if [ -n "$named_idx" ]; then
+		target=$named_idx
+	else
+		target=$(host_msg --json workspaces | jq -r '
+			([.[] | select(.is_focused)][0].idx // 1) as $cur
+			| [.[] | select(.is_focused == false and .active_window_id == null and .idx > $cur)]
+			| sort_by(.idx) | .[0].idx // empty')
+		[ -n "$target" ] || target=$(host_msg --json workspaces |
+			jq -r '[.[] | select(.active_window_id == null)] | sort_by(.idx) | .[0].idx // empty')
 	fi
+	[ -n "$target" ] && host_msg action move-window-to-workspace --window-id "$id" "$target" --focus false >/dev/null
 	if [ -n "$prev" ]; then
 		host_msg action focus-window --id "$prev" >/dev/null 2>&1 || true
 	else
 		host_msg action focus-window-previous >/dev/null 2>&1 || true
 	fi
+	host_msg action toggle-window-rule-opacity --id "$id" >/dev/null 2>&1 || true
 	# niri drops urgency on a focused window, so only flag it once focus has moved away
 	for _ in 1 2 3 4 5; do
 		host_msg action set-window-urgent --id "$id" >/dev/null 2>&1 || true
@@ -234,7 +244,17 @@ park_window() {
 		[ "$urgent" = true ] && break
 		sleep 0.2
 	done
-	say "parked on host workspace ${target:-?} (window $id) - focus it to watch or use the test session"
+	say "parked on host workspace ${target:-?} (window $id, revealed)"
+	say "  focus it to watch or type into the test session; '$SELF toggle' hides or reveals it"
+}
+
+# The rule keeps the window at opacity 0.0, so each toggle flips between hidden and visible.
+toggle_window() {
+	local id
+	id=$(cat "$WINDOWFILE" 2>/dev/null) || id=""
+	[ -n "$id" ] || die "no nested niri window recorded; start the session first"
+	host_msg action toggle-window-rule-opacity --id "$id" >/dev/null
+	say "toggled opacity of window $id"
 }
 
 # --- lifecycle --------------------------------------------------------------
@@ -409,6 +429,10 @@ logs) tail -n "${1:-40}" "$LOG" ;;
 park)
 	require_session
 	park_window
+	;;
+toggle)
+	require_session
+	toggle_window
 	;;
 list)
 	say "host: $(host_niri_socket)"
