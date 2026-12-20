@@ -27,6 +27,11 @@ in {
 				memory_enabled = true;
 				user_profile_enabled = true;
 			};
+			model = {
+				default = "Qwen4";
+				provider = "LocalNixDesktop";
+				base_url = "https://localhost:11434/api/v1";
+			};
 			hooks_auto_accept = true;
 			hooks = {
 				on_session_open = [{ command = tmuxWindowTitleHook; }];
