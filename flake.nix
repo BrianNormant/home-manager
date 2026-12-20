@@ -80,6 +80,7 @@
 			};})
 			];
 	};
+	extra-pkgs-modules = pkgs.lib.filter (pkgs.lib.hasSuffix ".nix") (pkgs.lib.filesystem.listFilesRecursive ./extra-programs);
 	programs-modules = pkgs.lib.filter (pkgs.lib.hasSuffix ".nix") (pkgs.lib.filesystem.listFilesRecursive ./programs);
 	services-modules = pkgs.lib.filter (pkgs.lib.hasSuffix ".nix") (pkgs.lib.filesystem.listFilesRecursive ./services);
 	modules = with inputs; [
@@ -88,7 +89,7 @@
 		(_: {imports = [ inputs.agenix.homeManagerModules.default ];})
 		./home.nix
 		./homeconfig.nix
-	] ++ programs-modules ++ services-modules;
+	] ++ programs-modules ++ services-modules ++ extra-pkgs-modules;
 	in {
 		homeConfigurations."brian@BrianNixDesktop" = home-manager.lib.homeManagerConfiguration {
 			inherit pkgs;
