@@ -2,7 +2,8 @@
 # nixos-config defines in desktop-config/vr.nix (desktop host only). Monado
 # exits once no XR client talks to it, so its lifetime is exactly one VR
 # session; these units ride that lifecycle: pulled in and ordered after
-# monado.service when it starts, and stopped with it via PartOf.
+# monado.service when it starts, and stopped with it via PartOf — except the
+# Steam trigger, which deliberately has no PartOf and outlives the session.
 #
 # Session env (WAYLAND_DISPLAY, DBus, XDG_RUNTIME_DIR) is inherited from the
 # user manager, which the login path imports it into.
@@ -38,6 +39,25 @@
 					# --service-mode runs headless, but only works once the
 					# GUI app has been used to configure the chaperone.
 					ExecStart = "${pkgs.xr-chaperone}/bin/xr-chaperone --service-mode";
+				};
+				Install = {
+					WantedBy = [ "monado.service" ];
+				};
+			};
+
+			steam-beyond-driver = {
+				Unit = {
+					Description = "Launch the Bigscreen Beyond driver tool in Steam";
+					After = [ "monado.service" ];
+					Requires = [ "monado.service" ];
+					# No PartOf on purpose: the Steam app is not torn down
+					# when the VR session ends. The default 90s start timeout
+					# is the intended give-up — a Steam cold start that can't
+					# get the tool launched in time gets killed, which is fine.
+				};
+				Service = {
+					Type = "oneshot";
+					ExecStart = "${pkgs.steam}/bin/steam -applaunch 2467050";
 				};
 				Install = {
 					WantedBy = [ "monado.service" ];
