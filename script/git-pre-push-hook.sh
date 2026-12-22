@@ -7,28 +7,27 @@ remote="$1"
 url="$2"
 
 # Get all commits that would be pushed
-local all_commits=()
-local ref_count=0
+all_commits=()
+ref_count=0
+zero="0000000000000000000000000000000000000000"
 
 # Read all refs from stdin
 while read local_ref local_sha remote_ref remote_sha; do
 	((ref_count++))
 
-	if [[ "$local_sha" == "0000000000000000000000000000000000000000" ]]; then
+	if [[ "$local_sha" == "$zero" ]]; then
 		continue  # Skip deletes
 	fi
 
-	# Determine range
-	local range
-	if [[ "$remote_sha" == "0000000000000000000000000000000000000000" ]]; then
-		range="$local_sha"
+	# A ref not yet on the remote (new branch or tag) has no range to
+	# compare against: only check commits not already reachable from a
+	# remote ref, otherwise a tag pointing at old history would rescan
+	# the whole repo and trip over ancient, already-pushed commits.
+	if [[ "$remote_sha" == "$zero" ]]; then
+		commits=$(git log --format="%H %s" "$local_sha" --not --remotes 2>/dev/null)
 	else
-		range="$remote_sha..$local_sha"
+		commits=$(git log --format="%H %s" "$remote_sha..$local_sha" 2>/dev/null)
 	fi
-
-	# Get commits for this ref
-	local commits
-	commits=$(git log --format="%H %s" "$range" 2>/dev/null)
 
 	if [[ -n "$commits" ]]; then
 		all_commits+=("${(@f)commits}")
@@ -49,8 +48,7 @@ echo "Checking ${#all_commits} commits..."
 
 # Check all commits
 for line in "${all_commits[@]}"; do
-	local commit_hash="${line%% *}"
-	local subject="${line#* }"
+	subject="${line#* }"
 
 	if [[ "$subject" =~ '^[[:alnum:]_]+!' ]]; then
 		echo "Autosquashing commit: $subject"
