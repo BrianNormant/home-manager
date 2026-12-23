@@ -21,6 +21,7 @@
 					PartOf = [ "monado.service" ];
 				};
 				Service = {
+					ExecStartPre = "${pkgs.coreutils}/bin/sleep 1";
 					ExecStart = "${pkgs.wayvr}/bin/wayvr";
 				};
 				Install = {
@@ -38,6 +39,7 @@
 				Service = {
 					# --service-mode runs headless, but only works once the
 					# GUI app has been used to configure the chaperone.
+					ExecStartPre = "${pkgs.coreutils}/bin/sleep 1";
 					ExecStart = "${pkgs.xr-chaperone}/bin/xr-chaperone --service-mode";
 				};
 				Install = {
