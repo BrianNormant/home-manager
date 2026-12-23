@@ -224,6 +224,7 @@ binds {
 	Mod+Tab allow-inhibiting=false {toggle-overview; }
 	// This allows to use swaylock to avoid opening another tty with Ctrl-Alt-2
 	Mod+Alt+L allow-inhibiting=false allow-when-locked=true { spawn "swaylock"; }
+	Mod+H allow-inhibiting=false allow-when-locked=true { spawn "hermes-desktop"; }
 
 	// Focused window
 	Mod+Q allow-inhibiting=true { close-window; }
@@ -236,7 +237,7 @@ binds {
 	// Move focus in workspace
 	Mod+Left allow-inhibiting=false { focus-column-left; }
 	Mod+Right allow-inhibiting=false { focus-column-right; }
-	Mod+H allow-inhibiting=false { focus-column-left; }
+	// Mod+H allow-inhibiting=false { focus-column-left; }
 	Mod+L allow-inhibiting=false { focus-column-right; }
 	Mod+WheelScrollUp allow-inhibiting=false { focus-column-left; }
 	Mod+WheelScrollDown allow-inhibiting=false { focus-column-right; }
