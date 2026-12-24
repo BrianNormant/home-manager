@@ -4,6 +4,7 @@ pgks: with pgks; [
 	xrizer
 	wayvr
 	xr-chaperone
+	chrome-webxr
 	prismlauncher
 
 	protontricks
