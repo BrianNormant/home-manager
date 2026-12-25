@@ -8,6 +8,13 @@
 # Session env (WAYLAND_DISPLAY, DBus, XDG_RUNTIME_DIR) is inherited from the
 # user manager, which the login path imports it into.
 { pkgs, lib, hostname, ... }:
+let
+	start-monado-script = pkgs.writeShellScript "start-monado" ''
+	if [ ! $(pgrep 'BeyondHID.exe') ]; then
+		${pkgs.steam}/bin/steam -applaunch 2467050
+	fi
+	'';
+in
 {
 	config = lib.mkIf (hostname == "BrianNixDesktop") {
 		systemd.user.services = {
@@ -21,7 +28,7 @@
 					PartOf = [ "monado.service" ];
 				};
 				Service = {
-					ExecStartPre = "${pkgs.coreutils}/bin/sleep 1";
+					ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
 					ExecStart = "${pkgs.wayvr}/bin/wayvr";
 				};
 				Install = {
@@ -39,7 +46,7 @@
 				Service = {
 					# --service-mode runs headless, but only works once the
 					# GUI app has been used to configure the chaperone.
-					ExecStartPre = "${pkgs.coreutils}/bin/sleep 1";
+					ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
 					ExecStart = "${pkgs.xr-chaperone}/bin/xr-chaperone --service-mode";
 				};
 				Install = {
@@ -59,7 +66,8 @@
 				};
 				Service = {
 					Type = "oneshot";
-					ExecStart = "${pkgs.steam}/bin/steam -applaunch 2467050";
+					ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
+					ExecStart = start-monado-script;
 				};
 				Install = {
 					WantedBy = [ "monado.service" ];
