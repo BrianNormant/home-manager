@@ -55,6 +55,7 @@ export PATH=${wine}/bin:$PATH
 export WINEARCH=win64
 export WINEPREFIX="''${REMARKABLE_HOME:-"''${XDG_DATA_HOME:-"''${HOME}/.local/share"}/remarkable"}/wine"
 export RM_WINE_EXE="''${WINEPREFIX}/drive_c/Program Files/reMarkable/reMarkable.exe"
+export QSG_RHI_BACKEND=opengl
 # export WINEDLLOVERRIDES="mscoree="
 if [ ! -d "$WINEPREFIX" ] || [ ! -f "$RM_WINE_EXE" ]; then
 	# The has a bad install or has not been executed yet
